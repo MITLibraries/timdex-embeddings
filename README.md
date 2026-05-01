@@ -9,7 +9,9 @@ A CLI application for creating embeddings for TIMDEX.
 - To update dependencies: `make update`
 - To run unit tests: `make test`
 - To lint the repo: `make lint`
-- To run the app: `embeddings --help`
+- To apply formatting and fixable lint errors: `make lint-fix`
+- To run security checks: `make security`
+- To run the app: `uv run embeddings --help`
   - see below for more details about running the CLI with `.env` files and arguments
 
 ### Building Docker Images
