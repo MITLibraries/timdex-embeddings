@@ -179,7 +179,7 @@ def test_create_embeddings_writes_to_timdex_dataset(
     timdex_dataset = TIMDEXDataset(location=dataset_with_records.location)
 
     # assert embeddings written
-    assert Path(timdex_dataset.embeddings.data_embeddings_root).exists()
+    assert Path(timdex_dataset.embeddings.data_root).exists()
     embeddings_df = timdex_dataset.embeddings.read_dataframe(run_id="run-1")
     assert len(embeddings_df) == 2
 

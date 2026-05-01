@@ -281,7 +281,7 @@ def create_embeddings(
 
         # get ETL run records
         if run_id:
-            timdex_records = timdex_dataset.read_dicts_iter(
+            timdex_records = timdex_dataset.records.read_dicts_iter(
                 table="records",
                 columns=[
                     "timdex_record_id",
@@ -297,7 +297,7 @@ def create_embeddings(
 
         # get current records for a source
         else:
-            timdex_records = timdex_dataset.read_dicts_iter(
+            timdex_records = timdex_dataset.records.read_dicts_iter(
                 table="current_records",
                 columns=[
                     "timdex_record_id",
