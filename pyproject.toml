@@ -20,7 +20,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "black>=25.1.0",
     "coveralls>=4.0.1",
     "ipython>=9.6.0",
     "mypy>=1.17.1",
@@ -40,9 +39,6 @@ dlc_arm64_cpu = []
 
 # dependency group for amd64 / GPU AWS Deep Learning Container (DLC) base image
 dlc_amd64_gpu = []
-
-[tool.black]
-line-length = 90
 
 [tool.mypy]
 disallow_untyped_calls = true

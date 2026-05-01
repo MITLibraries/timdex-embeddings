@@ -31,7 +31,6 @@ def create_embedding_inputs(
 
     # loop through records and apply all strategies, yielding an EmbeddingInput for each
     for timdex_dataset_record in timdex_dataset_records:
-
         # decode and parse the TIMDEX JSON record once for all requested strategies
         transformed_record_raw = timdex_dataset_record["transformed_record"]
         timdex_record = json.loads(

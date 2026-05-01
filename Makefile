@@ -13,22 +13,26 @@ help: # Preview Makefile commands
 /^[-_[:alpha:]]+:.?*#/ { printf "  %-15s%s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 # ensure OS binaries aren't called if naming conflict with Make recipes
-.PHONY: help venv install update test coveralls lint black mypy ruff safety lint-apply black-apply ruff-apply check-arch dist-dev publish-dev docker-clean
+.PHONY: help venv install update test coveralls lint ruff-format mypy ruff lint-fix security validate-arch ensure-builder dist-dev-gpu dist-dev-cpu dist-dev-all publish-dev-gpu publish-dev-cpu publish-dev-all docker-clean
 
 ##############################################
 # Python Environment and Dependency commands
 ##############################################
 
-install: .venv .git/hooks/pre-commit # Install Python dependencies and create virtual environment if not exists
+install: .venv .git/hooks/pre-commit .git/hooks/pre-push # Install Python dependencies and create virtual environment if not exists
 	uv sync --group dev --group local
 
 .venv: # Creates virtual environment if not found
 	@echo "Creating virtual environment at .venv..."
 	uv venv .venv
 
-.git/hooks/pre-commit: # Sets up pre-commit hook if not setup
-	@echo "Installing pre-commit hooks..."
-	uv run pre-commit install
+.git/hooks/pre-commit: # Sets up pre-commit commit hooks if not setup
+	@echo "Installing pre-commit commit hooks..."
+	uv run pre-commit install --hook-type pre-commit
+
+.git/hooks/pre-push: # Sets up pre-commit push hooks if not setup
+	@echo "Installing pre-commit push hooks..."
+	uv run pre-commit install --hook-type pre-push
 
 venv: .venv # Create the Python virtual environment
 
@@ -48,13 +52,13 @@ coveralls: test # Write coverage data to an LCOV report
 	uv run coverage lcov -o ./coverage/lcov.info
 
 ####################################
-# Code quality and safety commands
+# Code linting, formatting, and security
 ####################################
 
-lint: black mypy ruff safety # Run linters
+lint: ruff-format mypy ruff # Run linting, alerts only, no code changes
 
-black: # Run 'black' linter and print a preview of suggested changes
-	uv run black --check --diff .
+ruff-format: # Run 'ruff format' and print a preview of suggested changes
+	uv run ruff format --diff .
 
 mypy: # Run 'mypy' linter
 	uv run mypy .
@@ -62,16 +66,18 @@ mypy: # Run 'mypy' linter
 ruff: # Run 'ruff' linter and print a preview of errors
 	uv run ruff check .
 
-safety: # Check for security vulnerabilities
-	uv run pip-audit --ignore-vuln CVE-2025-2953 --ignore-vuln CVE-2025-3730
-
-lint-apply: black-apply ruff-apply # Apply changes with 'black' and resolve 'fixable errors' with 'ruff'
-
-black-apply: # Apply changes with 'black'
-	uv run black .
-
-ruff-apply: # Resolve 'fixable errors' with 'ruff'
+lint-fix: # Run linting, auto fix behaviors where supported
+	uv run ruff format .
 	uv run ruff check --fix .
+
+# CVE-2025-2953 = torch 2.6; acceptable risk, keeping until we move away from torch 2.6
+# CVE-2025-3730 = torch 2.6; acceptable risk, keeping until we move away from torch 2.6
+# CVE-2026-1839 = transformers 4.57; acceptable risk, keeping until we move to transformers 5.x
+security: # Check for security vulnerabilities
+	uv run pip-audit \
+		--ignore-vuln CVE-2025-2953 \
+		--ignore-vuln CVE-2025-3730 \
+		--ignore-vuln CVE-2026-1839
 
 
 ####################################

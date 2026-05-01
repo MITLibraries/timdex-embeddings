@@ -7,8 +7,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from timdex_dataset_api import TIMDEXDataset
-from timdex_dataset_api.record import DatasetRecord
+from timdex_dataset_api import DatasetRecord, TIMDEXDataset
 
 from embeddings.embedding import Embedding, EmbeddingInput
 from embeddings.models import registry
@@ -160,7 +159,7 @@ def dataset_with_records(tmp_path) -> TIMDEXDataset:
     )
 
     timdex_dataset = TIMDEXDataset(str(dataset_path))
-    timdex_dataset.write(records)
+    timdex_dataset.records.write(records)
     timdex_dataset.metadata.rebuild_dataset_metadata()
 
     # reload and return dataset
