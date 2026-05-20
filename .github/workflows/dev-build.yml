@@ -17,6 +17,11 @@ on:
       - 'tests/**'
       - 'README.md'
 
+concurrency:
+  group: dev-build-deploy
+  cancel-in-progress: false
+  queue: single
+
 permissions:
   id-token: write
   contents: read
