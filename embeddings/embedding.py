@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import json
 from dataclasses import asdict, dataclass, field
 
@@ -51,8 +51,8 @@ class Embedding:
     embedding_vector: list[float] | None
     embedding_token_weights: dict | None
 
-    embedding_timestamp: datetime.datetime = field(
-        default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    embedding_timestamp: dt.datetime = field(
+        default_factory=lambda: dt.datetime.now(dt.UTC)
     )
 
     def __repr__(self) -> str:  # noqa: D105

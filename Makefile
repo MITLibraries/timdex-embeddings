@@ -20,7 +20,7 @@ help: # Preview Makefile commands
 ##############################################
 
 install: .venv .git/hooks/pre-commit .git/hooks/pre-push # Install Python dependencies and create virtual environment if not exists
-	uv sync --dev --group local
+	uv sync --dev
 
 .venv: # Creates virtual environment if not found
 	@echo "Creating virtual environment at .venv..."
@@ -38,7 +38,7 @@ venv: .venv # Create the Python virtual environment
 
 update: # Update Python dependencies
 	uv lock --upgrade
-	uv sync --dev --group local
+	uv sync --dev
 
 embeddings: # Run the embeddings CLI without arguments
 	uv run embeddings
@@ -73,14 +73,9 @@ lint-fix: # Run linting, auto fix behaviors where supported
 	uv run ruff format .
 	uv run ruff check --fix .
 
-# CVE-2025-2953 = torch 2.6; acceptable risk, keeping until we move away from torch 2.6
-# CVE-2025-3730 = torch 2.6; acceptable risk, keeping until we move away from torch 2.6
 # CVE-2026-1839 = transformers 4.57; acceptable risk, keeping until we move to transformers 5.x
 security: # Check for security vulnerabilities
-	uv run pip-audit \
-		--ignore-vuln CVE-2025-2953 \
-		--ignore-vuln CVE-2025-3730 \
-		--ignore-vuln CVE-2026-1839
+	uv run pip-audit --ignore-vuln CVE-2026-1839
 
 
 ####################################

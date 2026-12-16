@@ -5,7 +5,7 @@
 [project]
 name = "timdex-embeddings"
 version = "2.0.0"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 
 dependencies = [
     "click>=8.2.1",
@@ -14,7 +14,8 @@ dependencies = [
     "sentence-transformers>=5.1.2",
     "sentry-sdk>=2.34.1",
     "smart-open[s3]>=7.4.4",
-    "timdex-dataset-api",
+    "timdex-dataset-api>=5.4",
+    "torch==2.14.1",
     "transformers>=4.57.6,<5.0.0",
 ]
 
@@ -28,17 +29,6 @@ dev = [
     "pytest>=8.4.1",
     "ruff>=0.12.8",
 ]
-
-# dependency group for local virtual environment development work
-local = [
-    "torch>=2.6,<2.7",
-]
-
-# dependency group for arm64 / CPU AWS Deep Learning Container (DLC) base image
-dlc_arm64_cpu = []
-
-# dependency group for amd64 / GPU AWS Deep Learning Container (DLC) base image
-dlc_amd64_gpu = []
 
 [tool.mypy]
 disallow_untyped_calls = true
@@ -60,7 +50,7 @@ follow_untyped_imports = true
 log_level = "INFO"
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py313"
 
 # set max line length
 line-length = 90
@@ -117,7 +107,16 @@ max-doc-length = 90
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
+# The Fargate image needs CPU-only wheels. PyPI supplies CUDA 13 on Linux x86_64.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
+]
 timdex-dataset-api = { git = "https://github.com/MITLibraries/timdex-dataset-api" }
 
 [project.scripts]
@@ -127,5 +126,5 @@ embeddings = "embeddings.cli:main"
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-py-modules = ["embeddings"]
+[tool.setuptools.packages.find]
+include = ["embeddings*"]
