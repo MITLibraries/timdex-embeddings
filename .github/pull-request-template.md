@@ -17,4 +17,3 @@ YES | NO
 
 ### Code review
 * Code review best practices are documented [here](https://mitlibraries.github.io/guides/collaboration/code_review.html) and you are encouraged to have a constructive dialogue with your reviewers about their preferences and expectations.
-

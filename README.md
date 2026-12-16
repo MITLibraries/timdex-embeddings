@@ -4,9 +4,13 @@ A CLI application for creating embeddings for TIMDEX.
 
 ## Development
 
+Use Python 3.12 to match the AWS PyTorch 2.6 images. `make install` uses the
+locked TIMDEX Dataset API (TDA) revision. `make update` follows TDA's default
+branch, which requires Python 3.13 as of TDA 5.4. Until the image runtimes are
+upgraded or TDA is pinned to a compatible revision, use `make install` instead.
+
 - To preview a list of available Makefile commands: `make help`
 - To install with dev dependencies: `make install`
-- To update dependencies: `make update`
 - To run unit tests: `make test`
 - To lint the repo: `make lint`
 - To apply formatting and fixable lint errors: `make lint-fix`
@@ -26,7 +30,7 @@ This project is unusual in that we have **two, distinct** Docker files for build
   - targets an `amd64` architecture for CPU or GPU inference
   - targets AWS EC2 compute environment
 
-Note the Docker image build commands in the `Makefile`, allowing for building a CPU image, a GPU image, or both.  
+Use `make dist-dev-cpu` or `make dist-dev-gpu` to build one image, or `make dist-dev` to build both. Each image uses the PyTorch stack supplied by its AWS base image and installs the remaining dependencies from `uv.lock`.
 
 Also note that due to the size of the AWS Deep Learning Container (DLC) base images, these images can be quite large (~4gb for CPU, ~16gb for GPU).  For successful builds locally, you may need to increase the "Disk usage limit" in your local Docker environment; observed failures at 50gb, success at 96gb.
 

@@ -13,14 +13,14 @@ help: # Preview Makefile commands
 /^[-_[:alpha:]]+:.?*#/ { printf "  %-15s%s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 # ensure OS binaries aren't called if naming conflict with Make recipes
-.PHONY: help venv install update test coveralls lint ruff-format mypy ruff lint-fix security validate-arch ensure-builder dist-dev-gpu dist-dev-cpu dist-dev-all publish-dev-gpu publish-dev-cpu publish-dev-all docker-clean
+.PHONY: help venv install update embeddings test coveralls lint ruff-format mypy ruff lint-fix security check-arch dist-dev publish-dev validate-arch ensure-builder dist-dev-gpu dist-dev-cpu dist-dev-all publish-dev-gpu publish-dev-cpu publish-dev-all docker-clean
 
 ##############################################
 # Python Environment and Dependency commands
 ##############################################
 
 install: .venv .git/hooks/pre-commit .git/hooks/pre-push # Install Python dependencies and create virtual environment if not exists
-	uv sync --group dev --group local
+	uv sync --dev --group local
 
 .venv: # Creates virtual environment if not found
 	@echo "Creating virtual environment at .venv..."
@@ -38,7 +38,10 @@ venv: .venv # Create the Python virtual environment
 
 update: # Update Python dependencies
 	uv lock --upgrade
-	uv sync --group dev --group local
+	uv sync --dev --group local
+
+embeddings: # Run the embeddings CLI without arguments
+	uv run embeddings
 
 ######################
 # Unit test commands
@@ -97,6 +100,14 @@ GPU_ARCH := $(shell jq -r '.gpu // "linux/amd64"' .aws-architecture 2>/dev/null)
 GPU_TAG := $(shell echo $(GPU_ARCH) | cut -d'/' -f2)-gpu
 CPU_ARCH := $(shell jq -r '.cpu // "linux/amd64"' .aws-architecture 2>/dev/null)
 CPU_TAG := $(shell echo $(CPU_ARCH) | cut -d'/' -f2)-cpu
+
+# The two AWS Batch variants use separate CPU_TAG and GPU_TAG values, not
+# a single .arch_tag. Keep the standard targets as aliases for both variants.
+check-arch: validate-arch # Validate both CPU and GPU architectures
+
+dist-dev: dist-dev-all # Build both CPU and GPU images
+
+publish-dev: publish-dev-all # Publish both CPU and GPU images to dev
 
 validate-arch: ## Ensure that the parsing of the .aws-architecture file provided valid values
 	@if [ ! -f .aws-architecture ]; then \
