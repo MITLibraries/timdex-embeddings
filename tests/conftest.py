@@ -64,7 +64,7 @@ class MockEmbeddingModel(BaseEmbeddingModel):
         embedding_inputs: Iterator[EmbeddingInput],
         batch_size: int = 100,
     ) -> Iterator[Embedding]:
-        for embedding_inputs_batch in batched(embedding_inputs, batch_size):
+        for embedding_inputs_batch in batched(embedding_inputs, batch_size, strict=False):
             logger.debug(f"Processing batch of {len(embedding_inputs_batch)} inputs")
             for embedding_input in embedding_inputs_batch:
                 yield self.create_embedding(embedding_input)

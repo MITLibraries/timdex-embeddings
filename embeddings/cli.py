@@ -238,6 +238,7 @@ def test_model_load(ctx: click.Context) -> None:
 )
 def create_embeddings(
     ctx: click.Context,
+    *,
     dataset_location: str | None,
     run_id: str | None,
     source: str | None,

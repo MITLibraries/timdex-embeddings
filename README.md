@@ -4,9 +4,12 @@ A CLI application for creating embeddings for TIMDEX.
 
 ## Development
 
+Use Python 3.13 and uv. The lockfile includes the TIMDEX Dataset API (TDA)
+Git revision and the platform-specific PyTorch wheels.
+
 - To preview a list of available Makefile commands: `make help`
 - To install with dev dependencies: `make install`
-- To update dependencies: `make update`
+- To update dependencies, including TDA from its default branch: `make update`
 - To run unit tests: `make test`
 - To lint the repo: `make lint`
 - To apply formatting and fixable lint errors: `make lint-fix`
@@ -16,19 +19,36 @@ A CLI application for creating embeddings for TIMDEX.
 
 ### Building Docker Images
 
-This project is unusual in that we have **two, distinct** Docker files for building:
+Both images install PyTorch 2.14.1 from `uv.lock` and include the model and
+test fixtures. Build for the specified platform: the lock selects the PyTorch
+wheel by Linux architecture, not by detecting a GPU at build time.
 
-- `Dockerfile-cpu`
-  - targets an `arm64` architecture for CPU-only inference
-  - targets AWS Fargate ECS environment
-  - also a good fit for running locally on `arm64` machines
-- `Dockerfile-gpu`
-  - targets an `amd64` architecture for CPU or GPU inference
-  - targets AWS EC2 compute environment
+| Target | Platform | Base | Runtime |
+| --- | --- | --- | --- |
+| `make dist-dev-cpu` | linux/arm64 | Python 3.13 slim | CPU-only PyTorch for Fargate or local ARM64 |
+| `make dist-dev-gpu` | linux/amd64 | [AWS Base DLC](https://aws.github.io/deep-learning-containers/base/) on Amazon Linux 2023 | CUDA 13.0 for GPU-backed EC2 |
 
-Note the Docker image build commands in the `Makefile`, allowing for building a CPU image, a GPU image, or both.  
+`make dist-dev` builds both. The GPU image and build cache need substantial
+disk space. Check Docker Desktop's disk usage limit before building locally.
 
-Also note that due to the size of the AWS Deep Learning Container (DLC) base images, these images can be quite large (~4gb for CPU, ~16gb for GPU).  For successful builds locally, you may need to increase the "Disk usage limit" in your local Docker environment; observed failures at 50gb, success at 96gb.
+#### Smoke test without a TIMDEX dataset
+
+Run the CPU image offline to verify that it can load the bundled model and
+produce embeddings for the three sample records, including a partial last batch:
+
+```shell
+docker run --rm --network none timdex-embeddings-dev:latest-arm64-cpu \
+  create-embeddings --strategy full_record --batch-size 2 \
+  --input-jsonl /fixtures/cli_inputs/test-3-records.jsonl --output-jsonl /dev/stdout
+```
+
+Expect three JSON lines with nonempty `embedding_token_weights`. For a GPU
+test, run the same arguments after the image name as an AWS Batch command
+override on a dev job with one GPU, or use `docker run --rm --gpus all` with
+`timdex-embeddings-dev:latest-amd64-gpu` on a CUDA 13-compatible NVIDIA host.
+Check for `device: cuda` in the logs and all three results. No ETL run or
+dataset writes are needed. `test-model-load` alone only loads the model on CPU;
+`create-embeddings` selects the device for inference.
 
 See the following for more information:
 - [ADR](docs/adrs/01-parallel-builds-both-archs.md)
@@ -50,7 +70,7 @@ TE_MODEL_URI=# HuggingFace model URI
 TE_MODEL_PATH=# Path where the model will be downloaded to and loaded from
 HF_HUB_DISABLE_PROGRESS_BARS=#boolean to use progress bars for HuggingFace model downloads; defaults to 'true' in deployed contexts
 
-TE_TORCH_DEVICE=# defaults to 'cpu', but can be set to 'mps' for Apple Silicon, or theoretically 'cuda' for GPUs
+TE_TORCH_DEVICE=# defaults to 'cpu'; GPU image sets 'cuda'; use 'mps' for native Apple Silicon
 TE_BATCH_SIZE=# batch size for each inference worker, defaults to 32
 TE_NUM_WORKERS=# number of parallel model inference workers, defaults to 1
 TE_CHUNK_SIZE=# number of batches each parallel worker grabs; no effect if TE_NUM_WORKERS=1

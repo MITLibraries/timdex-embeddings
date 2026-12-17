@@ -212,7 +212,9 @@ class OSNeuralSparseDocV3GTE(BaseEmbeddingModel):
         batch_index = 0
         try:
             # create embeddings in batches
-            for embedding_inputs_batch in batched(embedding_inputs, batch_size):
+            for embedding_inputs_batch in batched(
+                embedding_inputs, batch_size, strict=False
+            ):
                 batch_index += 1
                 batch_start = time.perf_counter()
                 texts = [
